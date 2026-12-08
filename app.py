@@ -1,23 +1,27 @@
+def get_number(prompt):
 
-# Final Project Amazon Price Calculator
+    while True:
 
-# Function for Single Product Calculator
+        text = input(prompt + ": ")
+        text = text.replace("$", "")
+        text = text.replace(",", "")
+        text = text.replace("%", "")
 
-def single_product_calculator():
+        try:
+            number = float(text)
+        except ValueError:
+            print("Please enter a number")
+            continue
 
-    print()
-    print("Amazon Price Calculator")
+        if number < 0:
+            print("Please enter a number that is 0 or more")
+        else:
+            return number
 
-    # Product Information
 
-    Product_Name = input("Enter Product Name ")
+# Function to Calculate Profit
 
-    selling_price = float(input("Enter Selling Price "))
-    product_cost = float(input("Enter Product Cost "))
-    referral_percent = float(input("Enter Referral Fee Percentage "))
-    fba_fee = float(input("Enter FBA Fulfillment Fee "))
-    shipping_cost = float(input("Enter Shipping Cost "))
-    prep_cost = float(input("Enter Prep Cost "))
+def calculate_profit(selling_price, product_cost, referral_percent, fba_fee, shipping_cost, prep_cost):
 
     # Calculate Amazon Fees
 
@@ -25,15 +29,13 @@ def single_product_calculator():
 
     # Calculate Total Expenses
 
-    total_expenses = (
-        product_cost + referral_fee_amount + fba_fee + shipping_cost + prep_cost
-    )
+    total_expenses = product_cost + referral_fee_amount + fba_fee + shipping_cost + prep_cost
 
     # Calculate Net Profit
 
     profit = selling_price - total_expenses
 
-    # Calculate ROI (Return on Investment)
+    # Calculate ROI
 
     investment = product_cost + shipping_cost + prep_cost
 
@@ -49,119 +51,147 @@ def single_product_calculator():
     else:
         margin = 0
 
+    return total_expenses, profit, roi, margin
+
+
+# Function to Save a Product
+
+def save_product(product_name, profit, roi, status):
+
+    answer = input("Save this product? (y/n): ")
+
+    if answer == "y" or answer == "Y":
+
+        product_name = product_name.replace(",", " ")
+
+        file = open("saved_products.txt", "a")
+        file.write(product_name + "," + format(profit, ".2f") + "," + format(roi, ".2f") + "," + status + "\n")
+        file.close()
+
+        print("Product Saved")
+
+
+# Function for Single Product Calculator
+
+def single_product_calculator():
+
+    print()
+    print("Amazon Price Calculator")
+
+    # Product Information
+
+    product_name = input("Enter Product Name: ")
+
+    selling_price = get_number("Enter Selling Price")
+    product_cost = get_number("Enter Product Cost")
+    referral_percent = get_number("Enter Referral Fee Percentage")
+    fba_fee = get_number("Enter FBA Fulfillment Fee")
+    shipping_cost = get_number("Enter Shipping Cost")
+    prep_cost = get_number("Enter Prep Cost")
+
+    # Calculate Results
+
+    total_expenses, profit, roi, margin = calculate_profit(selling_price, product_cost, referral_percent, fba_fee, shipping_cost, prep_cost)
+
+    # Decide if the Product is Profitable
+
+    if profit >= 5:
+        status = "GREAT PRODUCT"
+    elif profit > 0:
+        status = "PROFITABLE"
+    else:
+        status = "NOT PROFITABLE"
+
+    # Calculate Break Even Price
+
+    other_costs = product_cost + fba_fee + shipping_cost + prep_cost
+
+    if referral_percent < 100:
+        break_even = other_costs / (1 - referral_percent / 100)
+    else:
+        break_even = 0
+
     # Display Results
 
     print()
     print("Profit Results")
 
-    print("Product Name: ", Product_Name)
-    print("Selling Price: $", round(selling_price, 2))
-    print("Total Expenses: $", round(total_expenses, 2))
-    print("Net Profit: $", round(profit, 2))
-    print("ROI: ", round(roi, 2), "%")
-    print("Profit Margin: ", round(margin, 2), "%")
+    print("Product Name:", product_name)
+    print("Selling Price: $" + format(selling_price, ".2f"))
+    print("Total Expenses: $" + format(total_expenses, ".2f"))
+    print("Net Profit: $" + format(profit, ".2f"))
+    print("ROI: " + format(roi, ".2f") + "%")
+    print("Profit Margin: " + format(margin, ".2f") + "%")
+    print("Break Even Price: $" + format(break_even, ".2f"))
+    print("Status:", status)
 
-    # Decide if the Product is Profitable
-
-    if profit >= 5:
-        print("Status: Great Product")
-
-    elif profit > 0:
-        print("Status: PROFITABLE")
-
-    else:
-        print("Status: NOT PROFITABLE")
+    print()
+    save_product(product_name, profit, roi, status)
 
 
 # Function for Bulk Purchase Calculator
 
 def bulk_purchase_calculator():
+
     print()
     print("Bulk Purchase Calculator")
 
     # Product Information
 
-    Product_Name = input("Enter Product Name ")
-    quantity = int(input("Enter Number of Units "))
+    product_name = input("Enter Product Name: ")
+    quantity = int(get_number("Enter Number of Units"))
 
-    selling_price = float(input("Enter Selling Price Per Unit "))
-    product_cost = float(input("Enter Product Cost Per Unit "))
-    referral_percent = float(input("Enter Referral Fee Percentage "))
-    fba_fee = float(input("Enter FBA Fulfillment Fee Per Unit "))
-    shipping_cost = float(input("Enter Total Shipping Cost "))
-    prep_cost = float(input("Enter Prep Cost Per Unit "))
-
-    # Calculate Total Revenue
-
-    if quantity > 0:
-
-        total_revenue = selling_price * quantity
-
-        # Calculate Amazon Fees
-
-        referral_fee_amount = (total_revenue * referral_percent) / 100
-
-        #Calculate Total Expenses
-
-        total_product_cost = product_cost * quantity
-        total_fba_fee = fba_fee * quantity
-        total_prep_cost = prep_cost * quantity
-
-        total_expenses = (
-            total_product_cost + referral_fee_amount + total_fba_fee
-            + shipping_cost + total_prep_cost
-        )
-
-        #Calculate Net Profit
-
-        profit = total_revenue - total_expenses
-
-        #Calculate ROI
-
-        investment = total_product_cost + shipping_cost + total_prep_cost
-
-        if investment > 0:
-            roi = (profit / investment) * 100
-        else:
-            roi = 0
-
-        # Calculate Profit Margin
-
-        if total_revenue > 0:
-            margin = (profit / total_revenue) * 100
-        else:
-            margin = 0
-
-        #Calculate Profit Per Unit
-
-        profit_per_unit = profit / quantity
-
-        #Display Results
-
-        print("\nBulk Purchase Results")
-
-        print("Product Name: ", Product_Name)
-        print("Units Purchased: ", quantity)
-        print("Total Revenue: $", round(total_revenue, 2))
-        print("Total Expenses: $", round(total_expenses, 2))
-        print("Total Profit: $", round(profit, 2))
-        print("Profit Per Unit: $", round(profit_per_unit, 2))
-        print("ROI: ", round(roi, 2), "%")
-        print("Profit Margin: ", round(margin, 2), "%")
-
-        # Decide if the Purchase is Profitable
-
-        if profit >= 50:
-            print("Status: Great Bulk Purchase")
-
-        elif profit > 0:
-            print("Status: PROFITABLE")
-
-        else:
-            print("Status: NOT PROFITABLE")
-
-    else:
+    if quantity <= 0:
         print("Please enter a quantity greater than zero")
+        return
+
+    selling_price = get_number("Enter Selling Price Per Unit")
+    product_cost = get_number("Enter Product Cost Per Unit")
+    referral_percent = get_number("Enter Referral Fee Percentage")
+    fba_fee = get_number("Enter FBA Fulfillment Fee Per Unit")
+    shipping_cost = get_number("Enter Total Shipping Cost")
+    prep_cost = get_number("Enter Prep Cost Per Unit")
+
+    # Shipping is a total so split it between the units
+
+    shipping_per_unit = shipping_cost / quantity
+
+    # Calculate Results Per Unit
+
+    unit_expenses, unit_profit, roi, margin = calculate_profit(selling_price, product_cost, referral_percent, fba_fee, shipping_per_unit, prep_cost)
+
+    # Calculate Totals
+
+    total_revenue = selling_price * quantity
+    total_expenses = unit_expenses * quantity
+    total_profit = unit_profit * quantity
+
+    # Decide if the Purchase is Profitable
+
+    if total_profit >= 50:
+        status = "GREAT BULK PURCHASE"
+    elif total_profit > 0:
+        status = "PROFITABLE"
+    else:
+        status = "NOT PROFITABLE"
+
+    # Display Results
+
+    print()
+    print("Bulk Purchase Results")
+
+    print("Product Name:", product_name)
+    print("Units Purchased:", quantity)
+    print("Total Revenue: $" + format(total_revenue, ".2f"))
+    print("Total Expenses: $" + format(total_expenses, ".2f"))
+    print("Total Profit: $" + format(total_profit, ".2f"))
+    print("Profit Per Unit: $" + format(unit_profit, ".2f"))
+    print("ROI: " + format(roi, ".2f") + "%")
+    print("Profit Margin: " + format(margin, ".2f") + "%")
+    print("Status:", status)
+
+    print()
+    save_product(product_name + " x" + str(quantity), total_profit, roi, status)
 
 
 # Function for Product Comparison
@@ -171,85 +201,93 @@ def compare_products():
     print()
     print("Product Comparison")
 
-    # First Product Information
+    names = []
+    profits = []
+    rois = []
 
-    Product1_Name = input("Enter First Product Name ")
-    selling_price1 = float(input("Enter First Product Selling Price "))
-    product_cost1 = float(input("Enter First Product Cost "))
-    referral_percent1 = float(input("Enter First Product Referral Fee Percentage "))
-    fba_fee1 = float(input("Enter First Product FBA Fee "))
-    shipping_cost1 = float(input("Enter First Product Shipping Cost "))
-    prep_cost1 = float(input("Enter First Product Prep Cost "))
+    # Ask for Both Products
 
-    # Calculate First Product Profit
+    for number in range(1, 3):
 
-    referral_fee1 = (selling_price1 * referral_percent1) / 100
+        print()
+        print("Product", number)
 
-    total_expenses1 = (
-        product_cost1 + referral_fee1 + fba_fee1
-        + shipping_cost1 + prep_cost1
-    )
+        name = input("Enter Product Name: ")
+        selling_price = get_number("Enter Selling Price")
+        product_cost = get_number("Enter Product Cost")
+        referral_percent = get_number("Enter Referral Fee Percentage")
+        fba_fee = get_number("Enter FBA Fee")
+        shipping_cost = get_number("Enter Shipping Cost")
+        prep_cost = get_number("Enter Prep Cost")
 
-    profit1 = selling_price1 - total_expenses1
+        total_expenses, profit, roi, margin = calculate_profit(selling_price, product_cost, referral_percent, fba_fee, shipping_cost, prep_cost)
 
-    investment1 = product_cost1 + shipping_cost1 + prep_cost1
-
-    if investment1 > 0:
-        roi1 = (profit1 / investment1) * 100
-    else:
-        roi1 = 0
-
-    # Second Product Information
-
-    Product2_Name = input("Enter Second Product Name ")
-    selling_price2 = float(input("Enter Second Product Selling Price "))
-    product_cost2 = float(input("Enter Second Product Cost "))
-    referral_percent2 = float(input("Enter Second Product Referral Fee Percentage "))
-    fba_fee2 = float(input("Enter Second Product FBA Fee "))
-    shipping_cost2 = float(input("Enter Second Product Shipping Cost "))
-    prep_cost2 = float(input("Enter Second Product Prep Cost "))
-
-    # Calculate Second Product Profit
-
-    referral_fee2 = (selling_price2 * referral_percent2) / 100
-
-    total_expenses2 = (
-        product_cost2 + referral_fee2 + fba_fee2
-        + shipping_cost2 + prep_cost2
-    )
-
-    profit2 = selling_price2 - total_expenses2
-
-    investment2 = product_cost2 + shipping_cost2 + prep_cost2
-
-    if investment2 > 0:
-        roi2 = (profit2 / investment2) * 100
-    else:
-        roi2 = 0
+        names.append(name)
+        profits.append(profit)
+        rois.append(roi)
 
     # Display Comparison Results
 
     print()
     print("Product Comparison Results")
 
-    print(Product1_Name, "Profit: $", round(profit1, 2))
-    print(Product1_Name, "ROI: ", round(roi1, 2), "%")
+    print(names[0], "Profit: $" + format(profits[0], ".2f"))
+    print(names[0], "ROI: " + format(rois[0], ".2f") + "%")
 
-    print(Product2_Name, "Profit: $", round(profit2, 2))
-    print(Product2_Name, "ROI: ", round(roi2, 2), "%")
+    print(names[1], "Profit: $" + format(profits[1], ".2f"))
+    print(names[1], "ROI: " + format(rois[1], ".2f") + "%")
 
-    # Compare Products
+    print()
 
-    if profit1 > profit2:
-        print(Product1_Name, "has higher profit")
+    # Compare Profit
 
-    elif profit2 > profit1:
-        print(Product2_Name, "has higher profit")
-
+    if profits[0] > profits[1]:
+        print(names[0], "has higher profit")
+    elif profits[1] > profits[0]:
+        print(names[1], "has higher profit")
     else:
         print("Both products have equal profit")
 
+    # Compare ROI
 
+    if rois[0] > rois[1]:
+        print(names[0], "has higher ROI")
+    elif rois[1] > rois[0]:
+        print(names[1], "has higher ROI")
+    else:
+        print("Both products have equal ROI")
+
+
+# Function to View Saved Products
+
+def view_saved_products():
+
+    print()
+    print("Saved Products")
+
+    try:
+        file = open("saved_products.txt", "r")
+    except FileNotFoundError:
+        print("No saved products yet")
+        return
+
+    total_profit = 0
+    count = 0
+
+    for line in file:
+
+        parts = line.strip().split(",")
+
+        if len(parts) == 4:
+            print(parts[0], "| Profit: $" + parts[1], "| ROI: " + parts[2] + "%", "|", parts[3])
+            total_profit = total_profit + float(parts[1])
+            count = count + 1
+
+    file.close()
+
+    print()
+    print("Number of Saved Products:", count)
+    print("Total Profit: $" + format(total_profit, ".2f"))
 
 
 #Main Menu
@@ -258,16 +296,17 @@ def main_menu():
 
     choice = ""
 
-    while choice != "4":
+    while choice != "5":
 
         print()
         print("Amazon Smart Calculator")
         print("1. Single Product Calculator")
         print("2. Bulk Purchase Calculator")
         print("3. Product Comparison")
-        print("4. Exit")
+        print("4. View Saved Products")
+        print("5. Exit")
 
-        choice = input("Select an Option ")
+        choice = input("Select an Option: ")
 
         if choice == "1":
             single_product_calculator()
@@ -279,6 +318,9 @@ def main_menu():
             compare_products()
 
         elif choice == "4":
+            view_saved_products()
+
+        elif choice == "5":
             print("Thank you for using Amazon Smart Calculator")
 
         else:
